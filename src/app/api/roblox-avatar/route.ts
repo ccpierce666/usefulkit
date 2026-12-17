@@ -22,9 +22,11 @@ export async function GET(request: NextRequest) {
       const variant = view === "body" ? "Avatar" : view === "bust" ? "AvatarBust" : "AvatarHeadshot";
       imageUrl = headshot.replaceAll("AvatarHeadshot", variant).replace("/352/352/", "/" + size + "/" + size + "/");
     } else {
+      // The headshot metadata endpoint supports 420px. Try the larger CDN rendition below.
+      const apiSize = view === "headshot" ? 420 : size;
       const meta = await fetch(
         "https://thumbnails.roblox.com/v1/users/" + path + "?userIds=" + id +
-        "&size=" + size + "x" + size + "&format=Png&isCircular=false",
+        "&size=" + apiSize + "x" + apiSize + "&format=Png&isCircular=false",
         { signal, next: { revalidate: 120 } },
       );
       if (!meta.ok) return new Response(null, { status: meta.status });
@@ -34,7 +36,19 @@ export async function GET(request: NextRequest) {
     }
     const url = new URL(imageUrl);
     if (url.origin !== "https://tr.rbxcdn.com") throw new Error();
-    const png = await fetch(url, { redirect: "error", signal });
+    let png: Response | undefined;
+    if (view === "headshot" && url.pathname.includes("/420/420/AvatarHeadshot/")) {
+      const large = new URL(url);
+      large.pathname = url.pathname.replace("/420/420/", "/720/720/");
+      const candidate = await fetch(large, {
+        redirect: "error", signal: AbortSignal.any([signal, AbortSignal.timeout(3500)]),
+      }).catch(() => null);
+      if (candidate?.ok && candidate.headers.get("content-type")?.toLowerCase().startsWith("image/png")) {
+        png = candidate;
+        url.pathname = large.pathname;
+      }
+    }
+    png ??= await fetch(url, { redirect: "error", signal });
     if (!png.ok || !png.headers.get("content-type")?.toLowerCase().startsWith("image/png")) throw new Error();
     return new Response(png.body, { headers: {
       "Content-Type": "image/png",

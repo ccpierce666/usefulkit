@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -24,13 +25,13 @@ export const metadata: Metadata = {
     "blox fruits stock",
   ],
   alternates: {
-    canonical: "https://usefulkit.io/roblox",
+    canonical: `${siteUrl}/roblox`,
   },
   openGraph: {
     title: "Roblox Games, Codes, Guides, and Tools | UsefulKit",
     description:
       "Find Roblox games to play, then use guides, value lists, and calculators to progress faster.",
-    url: "https://usefulkit.io/roblox",
+    url: `${siteUrl}/roblox`,
     siteName: "UsefulKit",
     type: "website",
     locale: "en_US",
@@ -56,7 +57,7 @@ export default function RobloxHubPage() {
       "@type": "ListItem",
       position: index + 1,
       name: game.name,
-      url: `https://usefulkit.io/roblox/games/${game.slug}`,
+      url: `${siteUrl}/roblox/games/${game.slug}`,
     })),
   };
   const breadcrumbData = {
@@ -67,13 +68,13 @@ export default function RobloxHubPage() {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://usefulkit.io",
+        item: siteUrl,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Roblox",
-        item: "https://usefulkit.io/roblox",
+        item: `${siteUrl}/roblox`,
       },
     ],
   };

@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,31 +25,33 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
   const name = categoryLabels[category];
   const toolCount = getToolsByCategory(category).length;
-  const description = `Browse ${toolCount} free ${name.toLowerCase()} from UsefulKit.`;
+  const description = category === "roblox-tools"
+    ? "Search public Roblox profiles, avatars, user IDs, groups, games and badges. Choose a lookup tool to get started."
+    : `Browse ${toolCount} free ${name.toLowerCase()} from UsefulKit.`;
   return {
-    title: `${name} Tools`,
+    title: `${name}`,
     description,
     keywords: [
-      `${name.toLowerCase()} tools`,
+      `${name.toLowerCase()}`,
       `${name.toLowerCase()} online`,
-      `free ${name.toLowerCase()} tools`,
+      `free ${name.toLowerCase()}`,
       "usefulkit",
       ...categoryKeywordClusters[category],
     ],
     alternates: {
-      canonical: `https://usefulkit.io/categories/${category}`,
+      canonical: `${siteUrl}/categories/${category}`,
     },
     openGraph: {
-      title: `${name} Tools | UsefulKit`,
+      title: `${name} | UsefulKit`,
       description,
-      url: `https://usefulkit.io/categories/${category}`,
+      url: `${siteUrl}/categories/${category}`,
       siteName: "UsefulKit",
       type: "website",
       locale: "en_US",
     },
     twitter: {
       card: "summary_large_image",
-      title: `${name} Tools | UsefulKit`,
+      title: `${name} | UsefulKit`,
       description,
     },
   };
@@ -64,12 +67,12 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const itemListData = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `${categoryLabels[category]} Tools`,
+    name: `${categoryLabels[category]}`,
     itemListElement: list.map((tool, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: tool.name,
-      url: `https://usefulkit.io/tools/${tool.slug}`,
+      url: `${siteUrl}/tools/${tool.slug}`,
     })),
   };
   const breadcrumbData = {
@@ -80,13 +83,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://usefulkit.io",
+        item: siteUrl,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: categoryLabels[category],
-        item: `https://usefulkit.io/categories/${category}`,
+        item: `${siteUrl}/categories/${category}`,
       },
     ],
   };
@@ -96,7 +99,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <header className="rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{categoryLabels[category]}</h1>
         <p className="mt-3 text-base text-muted sm:text-lg">
-          Free tools in this category, built for quick workflows.
+          {category === "roblox-tools"
+            ? "Find a player by username or ID, view an avatar, or check public game, group and badge details."
+            : "Free tools in this category, built for quick workflows."}
         </p>
       </header>
 

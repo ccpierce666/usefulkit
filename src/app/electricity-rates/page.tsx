@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { US_STATE_ELECTRICITY_RATES } from "@/lib/us-state-electricity-rates";
@@ -14,13 +15,13 @@ export const metadata: Metadata = {
     "ev charging electricity rates",
   ],
   alternates: {
-    canonical: "https://usefulkit.io/electricity-rates",
+    canonical: `${siteUrl}/electricity-rates`,
   },
   openGraph: {
     title: "U.S. Electricity Rates by State | UsefulKit",
     description:
       "Browse average residential electricity rates by U.S. state in $/kWh and cents per kWh.",
-    url: "https://usefulkit.io/electricity-rates",
+    url: `${siteUrl}/electricity-rates`,
     siteName: "UsefulKit",
     type: "website",
     locale: "en_US",

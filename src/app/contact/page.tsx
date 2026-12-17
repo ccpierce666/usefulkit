@@ -1,10 +1,11 @@
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Contact",
   description: "Contact UsefulKit for feedback, support, and partnership inquiries.",
   alternates: {
-    canonical: "https://usefulkit.io/contact",
+    canonical: `${siteUrl}/contact`,
   },
 };
 

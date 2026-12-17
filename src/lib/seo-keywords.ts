@@ -1,13 +1,7 @@
-export const homeKeywordClusters = [
-  "free online tools",
-  "online calculator tools",
-  "file converter tools",
-  "copy and paste tools",
-  "privacy friendly online tools",
-  "free browser tools",
-];
+export const homeKeywordClusters = ["Roblox game lookup", "Roblox group lookup", "Roblox badges"];
 
 export const categoryKeywordClusters = {
+  "roblox-tools": ["Roblox player lookup", "Roblox avatar finder", "Roblox game lookup"],
   "file-tools": [
     "image tools online",
     "pdf tools online",

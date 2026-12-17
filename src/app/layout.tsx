@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Analytics } from "@/components/analytics";
@@ -7,40 +8,34 @@ import "./globals.css";
 const googleSiteVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://usefulkit.io"),
+  metadataBase: new URL(siteUrl),
   applicationName: "UsefulKit",
   title: {
-    default: "UsefulKit - Free Online Tools That Just Work",
+    default: "UsefulKit – Free Roblox Tools",
     template: "%s | UsefulKit",
   },
   description:
-    "UsefulKit offers fast, free, privacy-friendly tools for files, text, dates, converters, and health calculations.",
-  keywords: [
-    "free online tools",
-    "calculator tools",
-    "file converter tools",
-    "text utilities",
-    "usefulkit",
-  ],
+    "Find Roblox players, avatars, games, groups and badges with free lookup tools.",
+  keywords: ["Roblox tools", "Roblox player lookup", "Roblox avatar finder", "UsefulKit"],
   openGraph: {
     title: "UsefulKit",
     description:
-      "Free online tools for everyday tasks. Fast, accurate, and built for mobile.",
-    url: "https://usefulkit.io",
+      "Free Roblox tools for player profiles, avatars, groups, games and badges.",
+    url: siteUrl,
     siteName: "UsefulKit",
     locale: "en_US",
     type: "website",
     images: [
       {
-        url: "/og-image",
+        url: "/twitter-image",
         width: 1200,
         height: 630,
-        alt: "UsefulKit free online tools",
+        alt: "UsefulKit Roblox tools",
       },
     ],
   },
   alternates: {
-    canonical: "https://usefulkit.io",
+    canonical: siteUrl,
   },
   robots: {
     index: true,
@@ -57,7 +52,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "UsefulKit",
     description:
-      "Free online tools for everyday tasks. Fast, accurate, and built for mobile.",
+      "Free Roblox tools for player profiles, avatars, groups, games and badges.",
     images: ["/twitter-image"],
   },
   verification: googleSiteVerification ? { google: googleSiteVerification } : undefined,
@@ -86,7 +81,7 @@ export default function RootLayout({
         <footer className="border-t border-line bg-surface">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:px-6 lg:px-8">
             <p className="font-semibold text-foreground">UsefulKit</p>
-            <p>Free online tools for files, text, dates, converters, and health.</p>
+            <p>Free Roblox tools and game guides. UsefulKit is independent and is not affiliated with Roblox.</p>
             <nav className="mt-1 flex flex-wrap gap-3 text-xs">
               <Link href="/privacy" className="transition hover:text-brand">
                 Privacy Policy

@@ -1,10 +1,11 @@
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
   description: "Terms of use for UsefulKit online tools.",
   alternates: {
-    canonical: "https://usefulkit.io/terms",
+    canonical: `${siteUrl}/terms`,
   },
 };
 

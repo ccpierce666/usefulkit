@@ -60,6 +60,21 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // Opt in locally when the development network cannot reach Roblox.
+    // Forward only the lookup value, never local cookies or request headers.
+    if (process.env.NODE_ENV === "development" && process.env.USE_DEPLOYED_PLAYER_LOOKUP === "1") {
+      const url = new URL("https://www.usefulkit.io/api/roblox-user");
+      if (userIdInput) url.searchParams.set("userId", userIdInput);
+      else url.searchParams.set("username", usernameInput);
+
+      const upstream = await fetch(url, {
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(15000),
+      });
+      return NextResponse.json(await upstream.json(), { status: upstream.status });
+    }
+
     let userId = 0;
     if (userIdInput) {
       const parsed = Number(userIdInput);

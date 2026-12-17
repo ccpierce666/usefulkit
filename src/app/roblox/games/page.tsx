@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,13 +17,13 @@ export const metadata: Metadata = {
     "roblox game guides",
   ],
   alternates: {
-    canonical: "https://usefulkit.io/roblox/games",
+    canonical: `${siteUrl}/roblox/games`,
   },
   openGraph: {
     title: "Best Roblox Games to Play | UsefulKit",
     description:
       "Browse Roblox games by category, difficulty, spending level, codes, trading, and guide potential.",
-    url: "https://usefulkit.io/roblox/games",
+    url: `${siteUrl}/roblox/games`,
     siteName: "UsefulKit",
     type: "website",
     locale: "en_US",
@@ -44,7 +45,7 @@ export default function RobloxGamesPage() {
       "@type": "ListItem",
       position: index + 1,
       name: game.name,
-      url: `https://usefulkit.io/roblox/games/${game.slug}`,
+      url: `${siteUrl}/roblox/games/${game.slug}`,
     })),
   };
   const breadcrumbData = {
@@ -55,19 +56,19 @@ export default function RobloxGamesPage() {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://usefulkit.io",
+        item: siteUrl,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Roblox",
-        item: "https://usefulkit.io/roblox",
+        item: `${siteUrl}/roblox`,
       },
       {
         "@type": "ListItem",
         position: 3,
         name: "Games",
-        item: "https://usefulkit.io/roblox/games",
+        item: `${siteUrl}/roblox/games`,
       },
     ],
   };

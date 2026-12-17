@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -36,12 +37,12 @@ export async function generateMetadata({ params }: RobloxGamePageProps): Promise
       "usefulkit roblox",
     ],
     alternates: {
-      canonical: `https://usefulkit.io/roblox/games/${game.slug}`,
+      canonical: `${siteUrl}/roblox/games/${game.slug}`,
     },
     openGraph: {
       title: `${title} | UsefulKit`,
       description,
-      url: `https://usefulkit.io/roblox/games/${game.slug}`,
+      url: `${siteUrl}/roblox/games/${game.slug}`,
       siteName: "UsefulKit",
       type: "article",
       locale: "en_US",
@@ -98,7 +99,7 @@ export default async function RobloxGamePage({ params }: RobloxGamePageProps) {
       "@type": "Organization",
       name: "UsefulKit",
     },
-    mainEntityOfPage: `https://usefulkit.io/roblox/games/${game.slug}`,
+    mainEntityOfPage: `${siteUrl}/roblox/games/${game.slug}`,
   };
   const breadcrumbData = {
     "@context": "https://schema.org",
@@ -108,25 +109,25 @@ export default async function RobloxGamePage({ params }: RobloxGamePageProps) {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://usefulkit.io",
+        item: siteUrl,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Roblox",
-        item: "https://usefulkit.io/roblox",
+        item: `${siteUrl}/roblox`,
       },
       {
         "@type": "ListItem",
         position: 3,
         name: "Games",
-        item: "https://usefulkit.io/roblox/games",
+        item: `${siteUrl}/roblox/games`,
       },
       {
         "@type": "ListItem",
         position: 4,
         name: game.name,
-        item: `https://usefulkit.io/roblox/games/${game.slug}`,
+        item: `${siteUrl}/roblox/games/${game.slug}`,
       },
     ],
   };

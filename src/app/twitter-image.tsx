@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "UsefulKit free online tools";
+export const alt = "UsefulKit Roblox tools";
 export const size = {
   width: 1200,
   height: 630,
@@ -27,10 +27,10 @@ export default function TwitterImage() {
       >
         <div style={{ fontSize: 30, fontWeight: 700, color: "#2563eb" }}>UsefulKit</div>
         <div style={{ marginTop: 22, fontSize: 72, fontWeight: 800, lineHeight: 1.06 }}>
-          Free Online Tools
+          Free Roblox Tools
         </div>
         <div style={{ marginTop: 20, fontSize: 34, color: "#334155" }}>
-          Fast, simple, privacy-friendly
+          Players, avatars, games and more
         </div>
       </div>
     ),

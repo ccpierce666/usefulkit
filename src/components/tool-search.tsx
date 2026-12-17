@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { categoryLabels, tools } from "@/lib/tools";
+import { categoryLabels, robloxTools } from "@/lib/tools";
 
 type ToolSearchProps = {
   autoFocus?: boolean;
@@ -22,7 +22,7 @@ export function ToolSearch({ autoFocus = false, onSelect }: ToolSearchProps) {
   const keyword = query.trim().toLowerCase();
   const results = useMemo(() => {
     if (!keyword) return [];
-    return tools
+    return robloxTools
       .filter((tool) => {
         const haystack = `${tool.name} ${tool.summary} ${tool.keyword} ${categoryLabels[tool.category]}`.toLowerCase();
         return haystack.includes(keyword);
@@ -33,7 +33,7 @@ export function ToolSearch({ autoFocus = false, onSelect }: ToolSearchProps) {
   return (
     <div className="relative w-full">
       <label className="sr-only" htmlFor="tool-search-input">
-        Search tools
+        Search Roblox tools
       </label>
       <input
         id="tool-search-input"
@@ -41,7 +41,7 @@ export function ToolSearch({ autoFocus = false, onSelect }: ToolSearchProps) {
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search tools (e.g. tax, md5, subscription)"
+        placeholder="Search Roblox tools by player, avatar, game or ID"
         className="h-10 w-full rounded-xl border border-line bg-white px-3 text-sm outline-none transition focus:border-brand"
       />
       {keyword ? (

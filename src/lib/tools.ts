@@ -1,4 +1,5 @@
 export type ToolCategory =
+  | "roblox-tools"
   | "file-tools"
   | "text-tools"
   | "date-time"
@@ -14,6 +15,7 @@ export type ToolItem = {
 };
 
 export const categoryLabels: Record<ToolCategory, string> = {
+  "roblox-tools": "Roblox Tools",
   "file-tools": "File Tools",
   "text-tools": "Text Tools",
   "date-time": "Date & Time",
@@ -265,56 +267,56 @@ export const tools: ToolItem[] = [
     slug: "roblox-player-lookup",
     name: "Roblox Player Lookup",
     summary: "Find public Roblox player profile details by username or user ID.",
-    category: "text-tools",
+    category: "roblox-tools",
     keyword: "roblox player lookup",
   },
   {
     slug: "roblox-username-to-id",
     name: "Roblox Username to ID",
     summary: "Convert a Roblox username into a numeric user ID with public profile context.",
-    category: "text-tools",
+    category: "roblox-tools",
     keyword: "roblox username to id",
   },
   {
     slug: "roblox-user-id-lookup",
     name: "Roblox User ID Lookup",
     summary: "Look up a Roblox player from a numeric user ID and review public profile details.",
-    category: "text-tools",
+    category: "roblox-tools",
     keyword: "roblox user id lookup",
   },
   {
     slug: "roblox-avatar-lookup",
     name: "Roblox Avatar Lookup",
     summary: "Find a Roblox player's public avatar headshot and profile details by username or ID.",
-    category: "text-tools",
+    category: "roblox-tools",
     keyword: "roblox avatar lookup",
   },
   {
     slug: "roblox-group-lookup",
     name: "Roblox Group Lookup",
     summary: "Find public Roblox group details, owner, icon, member count, and role summary by group ID.",
-    category: "text-tools",
+    category: "roblox-tools",
     keyword: "roblox group lookup",
   },
   {
     slug: "roblox-game-lookup",
     name: "Roblox Game Lookup",
     summary: "Look up Roblox game and experience details by universe ID or place ID.",
-    category: "text-tools",
+    category: "roblox-tools",
     keyword: "roblox game lookup",
   },
   {
     slug: "roblox-badge-lookup",
     name: "Roblox Badge Lookup",
     summary: "Find public Roblox badge details, icon, awarding game, awarded count, and win rate by badge ID.",
-    category: "text-tools",
+    category: "roblox-tools",
     keyword: "roblox badge lookup",
   },
   {
     slug: "roblox-user-groups-lookup",
     name: "Roblox User Groups Lookup",
     summary: "Find public Roblox groups and roles for a username or user ID.",
-    category: "text-tools",
+    category: "roblox-tools",
     keyword: "roblox user groups lookup",
   },
   {
@@ -599,6 +601,7 @@ export const tools: ToolItem[] = [
 ];
 
 export const categoryOrder: ToolCategory[] = [
+  "roblox-tools",
   "file-tools",
   "text-tools",
   "date-time",
@@ -613,3 +616,5 @@ export function getToolBySlug(slug: string): ToolItem | undefined {
 export function getToolsByCategory(category: ToolCategory): ToolItem[] {
   return tools.filter((tool) => tool.category === category);
 }
+
+export const robloxTools = getToolsByCategory("roblox-tools");

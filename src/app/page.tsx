@@ -1,61 +1,47 @@
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { homeKeywordClusters } from "@/lib/seo-keywords";
-import { robloxGames, robloxToolIdeas } from "@/lib/roblox-hub";
-import { categoryLabels, categoryOrder, getToolsByCategory, tools } from "@/lib/tools";
+import { robloxGames } from "@/lib/roblox-hub";
+import { robloxTools } from "@/lib/tools";
 
-const featuredSlugs = [
-  "image-compressor",
-  "image-converter",
-  "pdf-to-jpg",
-  "word-counter",
-  "age-calculator",
-  "unit-converter",
-  "time-zone-converter",
-];
+const title = "Free Roblox Tools – Player, Avatar & ID Lookup | UsefulKit";
+const description =
+  "Find Roblox players by username or ID, view avatars, and look up games, groups and badges. Search for free without signing in.";
 
 export const metadata: Metadata = {
-  title: "UsefulKit - Free Online Tools That Just Work",
-  description:
-    "UsefulKit offers fast, free online tools for files, text, dates, calculators, and daily workflows.",
-  keywords: [
-    "free online tools",
-    "useful tools website",
-    "file converter",
-    "text tools",
-    "online calculators",
-    "usefulkit",
-    ...homeKeywordClusters,
-  ],
-  alternates: {
-    canonical: "https://usefulkit.io",
+  title,
+  description,
+  keywords: ["Roblox player lookup", "Roblox avatar finder", "Roblox user ID", ...homeKeywordClusters],
+  alternates: { canonical: siteUrl },
+  openGraph: {
+    title,
+    description,
+    url: siteUrl,
+    siteName: "UsefulKit",
+    type: "website",
+    images: ["/twitter-image"],
   },
+  twitter: { card: "summary_large_image", title, description, images: ["/twitter-image"] },
 };
 
 export default function Home() {
-  const featuredTools = tools.filter((tool) => featuredSlugs.includes(tool.slug));
   const featuredRobloxGames = robloxGames.slice(0, 3);
-  const featuredRobloxTools = robloxToolIdeas.slice(0, 4);
   const websiteData = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "UsefulKit",
-    url: "https://usefulkit.io",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: "https://usefulkit.io/tools?query={search_term_string}",
-      "query-input": "required name=search_term_string",
-    },
+    url: siteUrl,
   };
   const itemListData = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "UsefulKit Featured Tools",
-    itemListElement: featuredTools.map((tool, index) => ({
+    itemListElement: robloxTools.map((tool, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: tool.name,
-      url: `https://usefulkit.io/tools/${tool.slug}`,
+      url: `${siteUrl}/tools/${tool.slug}`,
     })),
   };
 
@@ -64,24 +50,24 @@ export default function Home() {
       <header className="rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-10">
         <p className="text-sm font-semibold uppercase tracking-wide text-brand">UsefulKit</p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-          Free Online Tools That Just Work
+          Free Roblox Tools for Players
         </h1>
         <p className="mt-4 max-w-2xl text-base text-muted sm:text-lg">
-          Fast, accurate, and privacy-friendly tools for files, text, dates, converters, and
-          health calculations.
+          Find a player by username or user ID, view their avatar, or check a game’s stats.
+          You can also look up public groups and badges without signing in.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
-            href="/tools"
+            href="/tools/roblox-player-lookup"
             className="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-strong"
           >
-            Browse All Tools
+            Look Up a Player
           </Link>
           <Link
-            href="/roblox"
+            href="/tools/roblox-avatar-lookup"
             className="rounded-xl border border-line bg-white px-5 py-3 text-sm font-semibold text-foreground transition hover:border-brand hover:text-brand"
           >
-            Explore Roblox Hub
+            Find an Avatar
           </Link>
         </div>
       </header>
@@ -93,19 +79,18 @@ export default function Home() {
               Roblox Games & Tools
             </p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight">
-              Game discovery, codes, value lists, and calculators.
+              Roblox lookup tools and game guides
             </h2>
             <p className="mt-3 max-w-3xl text-sm leading-6 text-muted sm:text-base">
-              UsefulKit now has a Roblox channel for players who need quick game picks, beginner
-              routes, lookup tools, and practical game guides.
+              Choose a lookup tool or explore guides for Grow a Garden, Steal a Brainrot and Fisch.
             </p>
           </div>
           <Link href="/roblox" className="text-sm font-semibold text-brand hover:text-brand-strong">
             Open Roblox hub
           </Link>
         </div>
-        <div className="mt-5 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="grid gap-3 sm:grid-cols-3">
+        <div className="mt-5 grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
             {featuredRobloxGames.map((game) => (
               <Link
                 key={game.slug}
@@ -120,59 +105,21 @@ export default function Home() {
               </Link>
             ))}
           </div>
-          <div className="rounded-2xl border border-line bg-white p-4">
-            <h3 className="font-semibold">Tool roadmap</h3>
+          <div className="order-first rounded-2xl border border-line bg-white p-4">
+            <Link href="/tools" className="font-semibold text-brand hover:underline">All Roblox tools →</Link>
             <div className="mt-3 grid gap-2">
-              {featuredRobloxTools.map((tool) => (
+              {robloxTools.map((tool) => (
                 <Link
                   key={tool.slug}
-                  href={tool.href}
+                  href={`/tools/${tool.slug}`}
                   className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 text-sm transition hover:border-brand hover:text-brand"
                 >
                   <span className="font-semibold">{tool.name}</span>
-                  <span className="shrink-0 text-xs text-muted">{tool.status}</span>
+                  <span className="shrink-0 text-xs text-muted">→</span>
                 </Link>
               ))}
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="mt-12">
-        <h2 className="text-2xl font-bold tracking-tight">Popular Tools</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredTools.map((tool) => (
-            <Link
-              key={tool.slug}
-              href={`/tools/${tool.slug}`}
-              className="rounded-3xl border border-line bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand"
-            >
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand">
-                {categoryLabels[tool.category]}
-              </p>
-              <h3 className="mt-2 text-lg font-semibold sm:text-xl">{tool.name}</h3>
-              <p className="mt-2 text-sm text-muted">{tool.summary}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-12 rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
-        <h2 className="text-2xl font-bold tracking-tight">Browse By Category</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {categoryOrder.map((category) => {
-            const list = getToolsByCategory(category);
-            return (
-              <Link
-                key={category}
-                href={`/categories/${category}`}
-                className="rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-brand"
-              >
-                <h3 className="text-lg font-semibold">{categoryLabels[category]}</h3>
-                <p className="mt-2 text-sm text-muted">{list.length} tools available</p>
-              </Link>
-            );
-          })}
         </div>
       </section>
 

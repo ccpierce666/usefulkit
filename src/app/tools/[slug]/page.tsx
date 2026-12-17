@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -123,12 +124,12 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
     description: seoDescription,
     keywords,
     alternates: {
-      canonical: `https://usefulkit.io/tools/${tool.slug}`,
+      canonical: `${siteUrl}/tools/${tool.slug}`,
     },
     openGraph: {
       title: `${seoTitle} | UsefulKit`,
       description: seoDescription,
-      url: `https://usefulkit.io/tools/${tool.slug}`,
+      url: `${siteUrl}/tools/${tool.slug}`,
       siteName: "UsefulKit",
       type: "website",
       locale: "en_US",
@@ -175,6 +176,7 @@ function hasCustomToolPanel(slug: string): boolean {
 const categoryTips: Record<ToolItem["category"], string> = {
   "file-tools":
     "For file tools, start with a small sample file first, confirm output quality, then process larger files. This helps avoid repeated work and makes your workflow more predictable.",
+  "roblox-tools": "If a lookup fails, check the ID type and try again later.",
   "text-tools":
     "For text tools, paste a representative input sample and validate formatting before batch use. Small preview checks can prevent downstream issues in SQL, scripts, documents, and publishing workflows.",
   "date-time":
@@ -183,6 +185,17 @@ const categoryTips: Record<ToolItem["category"], string> = {
     "For converter tools, always double-check units and rounding expectations. Consistent input assumptions make financial and measurement outputs easier to trust and compare.",
   health:
     "For health tools, use them as quick estimates and trend references. For medical decisions, always validate with professional guidance and your local standards.",
+};
+
+const lookupTips: Record<string, string> = {
+  "roblox-player-lookup": "Use the unique username shown after @ on the profile. Two players can have the same display name. If the player changed their username, try their numeric user ID.",
+  "roblox-avatar-lookup": "Check the username on the returned profile. If the headshot is missing or outdated, Roblox may still be rendering it. Try again later.",
+  "roblox-username-to-id": "Enter the current username, not the display name. Verify the profile before using the returned number.",
+  "roblox-user-id-lookup": "In a profile URL, copy only the digits between /users/ and /profile. An item or group ID can point to an unrelated player.",
+  "roblox-group-lookup": "Use the number from the community page, not the group owner's user ID. A missing icon does not mean that the group is gone.",
+  "roblox-user-groups-lookup": "Check the player’s username or user ID first. This lookup starts with a player, not a group ID.",
+  "roblox-game-lookup": "The number after /games/ in a Roblox game link is a place ID. Select Place ID for that number, even if the game has several places.",
+  "roblox-badge-lookup": "Copy the number after /badges/ in the badge link. The game ID and the badge ID are different.",
 };
 
 function buildUsageGuide(tool: ToolItem, categoryName: string): GuideSection[] {
@@ -348,6 +361,7 @@ function buildUsageGuide(tool: ToolItem, categoryName: string): GuideSection[] {
   const categoryUseCases: Record<ToolItem["category"], string> = {
     "file-tools":
       "Use this when you need fast document/image processing without opening desktop software, especially for repetitive operations and quick delivery workflows.",
+    "roblox-tools": "Use public Roblox details to confirm you found the right result.",
     "text-tools":
       "Use this for cleaning, formatting, or transforming text before downstream tasks such as SQL, content publishing, customer communication, or automation scripts.",
     "date-time":
@@ -357,6 +371,13 @@ function buildUsageGuide(tool: ToolItem, categoryName: string): GuideSection[] {
     health:
       "Use this for quick wellness estimates and routine tracking, then validate with clinical or professional standards for medical-grade decisions.",
   };
+
+  if (tool.category === "roblox-tools") {
+    return [
+      { title: "What this lookup checks", content: logicSentence },
+      { title: "If a result is missing", content: lookupTips[tool.slug] ?? categoryTips[tool.category] },
+    ];
+  }
 
   return [
     {
@@ -396,6 +417,9 @@ function buildFaqItems(tool: ToolItem): FaqItem[] {
         answer:
           "Most file workflows are processed in-browser. If any tool behavior differs, the page notes will clearly explain it.",
       },
+    ],
+    "roblox-tools": [
+      { question: "Do I need to sign in to Roblox?", answer: "No. UsefulKit only requests public information. Never enter your password or a login code here." },
     ],
     "text-tools": [
       {
@@ -1233,7 +1257,7 @@ function buildFaqItems(tool: ToolItem): FaqItem[] {
   const merged = [
     ...(slugFaq[tool.slug] ?? []),
     ...categoryFaq[tool.category],
-    ...commonFaq,
+    ...(tool.category === "roblox-tools" ? [] : commonFaq),
   ];
 
   return merged.slice(0, 6);
@@ -1875,6 +1899,17 @@ function buildMethodology(tool: ToolItem): string[] {
   );
 }
 
+const relatedLookups: Record<string, string[]> = {
+  "roblox-player-lookup": ["roblox-avatar-lookup", "roblox-username-to-id", "roblox-user-groups-lookup"],
+  "roblox-avatar-lookup": ["roblox-player-lookup", "roblox-user-id-lookup", "roblox-username-to-id"],
+  "roblox-username-to-id": ["roblox-user-id-lookup", "roblox-player-lookup", "roblox-avatar-lookup"],
+  "roblox-user-id-lookup": ["roblox-username-to-id", "roblox-avatar-lookup", "roblox-user-groups-lookup"],
+  "roblox-user-groups-lookup": ["roblox-group-lookup", "roblox-player-lookup", "roblox-username-to-id"],
+  "roblox-group-lookup": ["roblox-user-groups-lookup", "roblox-player-lookup", "roblox-game-lookup"],
+  "roblox-game-lookup": ["roblox-badge-lookup", "roblox-group-lookup", "roblox-player-lookup"],
+  "roblox-badge-lookup": ["roblox-game-lookup", "roblox-player-lookup", "roblox-group-lookup"],
+};
+
 export default async function ToolPage({ params }: ToolPageProps) {
   const { slug } = await params;
   const tool = getToolBySlug(slug);
@@ -1882,12 +1917,14 @@ export default async function ToolPage({ params }: ToolPageProps) {
     notFound();
   }
 
-  const relatedTools = getToolsByCategory(tool.category).filter((item) => item.slug !== tool.slug);
+  const relatedTools = tool.category === "roblox-tools"
+    ? (relatedLookups[slug] ?? []).map(getToolBySlug).filter((item): item is ToolItem => !!item)
+    : getToolsByCategory(tool.category).filter((item) => item.slug !== tool.slug);
   const usageGuide = buildUsageGuide(tool, categoryLabels[tool.category]);
   const faqItems = buildFaqItems(tool);
   const quickAnswer = buildQuickAnswer(tool, categoryLabels[tool.category]);
   const methodology = buildMethodology(tool);
-  const popularSearches = toolKeywordClusters[tool.slug] ?? [];
+  const popularSearches = tool.category === "roblox-tools" ? [] : toolKeywordClusters[tool.slug] ?? [];
   const faqData = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -1913,7 +1950,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
       price: "0",
       priceCurrency: "USD",
     },
-    url: `https://usefulkit.io/tools/${tool.slug}`,
+    url: `${siteUrl}/tools/${tool.slug}`,
   };
   const breadcrumbData = {
     "@context": "https://schema.org",
@@ -1923,19 +1960,19 @@ export default async function ToolPage({ params }: ToolPageProps) {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://usefulkit.io",
+        item: siteUrl,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: categoryLabels[tool.category],
-        item: `https://usefulkit.io/categories/${tool.category}`,
+        item: `${siteUrl}/categories/${tool.category}`,
       },
       {
         "@type": "ListItem",
         position: 3,
         name: tool.name,
-        item: `https://usefulkit.io/tools/${tool.slug}`,
+        item: `${siteUrl}/tools/${tool.slug}`,
       },
     ],
   };

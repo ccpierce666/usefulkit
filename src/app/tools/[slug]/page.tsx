@@ -1,3 +1,4 @@
+import { PlayerSearch } from "@/components/player-search";
 import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -845,7 +846,7 @@ function buildFaqItems(tool: ToolItem): FaqItem[] {
       {
         question: "Can I search by username and by user ID?",
         answer:
-          "Yes. This tool supports both lookup modes. Username mode resolves the player ID first, then fetches the same public profile details.",
+          "Yes. Paste a username, user ID or profile link in the same field. For a numeric username, add @ before the name.",
       },
       {
         question: "What player data can this tool return?",
@@ -1322,7 +1323,7 @@ function buildQuickAnswer(tool: ToolItem, categoryName: string): string[] {
     ],
     "roblox-player-lookup": [
       "Look up public Roblox player profile information from username or user ID.",
-      "Inputs: Roblox username or numeric user ID.",
+      "Inputs: username, numeric user ID or Roblox profile URL.",
       "Outputs: avatar, display name, account creation date, and social counts.",
     ],
     "roblox-username-to-id": [
@@ -2021,7 +2022,9 @@ export default async function ToolPage({ params }: ToolPageProps) {
             ]
         : isRobloxTool(tool.slug)
           ? [
-              "Choose lookup mode: username or numeric user ID.",
+              tool.slug === "roblox-player-lookup"
+                ? "Enter a username, numeric user ID or Roblox profile link."
+                : "Choose lookup mode: username or numeric user ID.",
               "Submit your query and fetch public profile information from Roblox endpoints.",
               "Review avatar, account details, and social counts in one panel.",
             ]
@@ -2489,6 +2492,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{tool.name}</h1>
         <p className="mt-3 max-w-2xl text-base text-muted sm:text-lg">{tool.summary}</p>
+        {tool.slug === "roblox-player-lookup" && <PlayerSearch />}
       </header>
 
       <section className="mt-8 rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
@@ -2512,7 +2516,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
       {tool.slug === "emoji-catalog" ? <EmojiCatalogTool /> : null}
       {tool.slug === "qr-code-generator" ? <QrCodeGeneratorTool /> : null}
       {tool.slug === "company-lookup-navigator" ? <CompanyLookupNavigatorTool /> : null}
-      {isRobloxTool(tool.slug) ? (
+      {isRobloxTool(tool.slug) && tool.slug !== "roblox-player-lookup" ? (
         <RobloxPlayerLookupTool
           title={tool.name}
           description={tool.summary}

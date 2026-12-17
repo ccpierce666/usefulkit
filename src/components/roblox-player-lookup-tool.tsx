@@ -11,7 +11,7 @@ type RobloxPlayerLookupToolProps = {
   defaultMode?: LookupMode;
 };
 
-type LookupResponse = {
+export type LookupResponse = {
   user: {
     id: number;
     username: string;

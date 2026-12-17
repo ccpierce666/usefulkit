@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { playerRequest } from "@/lib/player-events";
+import { usePlayerTransfer } from "./player-transfer";
+import { PlayerHistory, rememberPlayer } from "./player-history";
+import { useRef, useState } from "react";
 
 type LookupMode = "username" | "userId";
 
@@ -36,30 +39,47 @@ export function RobloxUserGroupsLookupTool() {
   const [error, setError] = useState("");
   const [result, setResult] = useState<UserGroupsLookupResponse | null>(null);
 
-  async function handleLookup() {
-    const value = query.trim();
+  const active = useRef<AbortController | null>(null);
+
+  function reset(input: string) {
+    active.current?.abort();
+    setIsLoading(false);
+    setResult(null);
+    setError("");
+    setQuery(input);
+  }
+
+  async function handleLookup(input = query, selected = mode) {
+    const value = input.trim();
+    reset(input);
+    setMode(selected);
     if (!value) {
-      setError(mode === "username" ? "Please enter a Roblox username." : "Please enter a Roblox user ID.");
+      setError(selected === "username" ? "Enter a Roblox username." : "Enter a Roblox user ID.");
       return;
     }
-
+    const controller = new AbortController();
+    active.current = controller;
     setIsLoading(true);
-    setError("");
-    setResult(null);
     try {
-      const paramKey = mode === "username" ? "username" : "userId";
-      const response = await fetch(`/api/roblox-user-groups?${paramKey}=${encodeURIComponent(value)}`);
-      const data = (await response.json()) as UserGroupsLookupResponse & { error?: string };
-      if (!response.ok) {
-        throw new Error(data.error ?? "User groups lookup failed.");
+      const data = await playerRequest<UserGroupsLookupResponse>(
+        "roblox-user-groups", selected, value, controller.signal,
+      );
+      if (!controller.signal.aborted) {
+        setResult(data);
+        rememberPlayer(data.user);
       }
-      setResult(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "User groups lookup failed.");
+      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Lookup failed.");
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) setIsLoading(false);
     }
   }
+
+  function loadPlayer(id: string) {
+    void handleLookup(id, "userId");
+  }
+
+  usePlayerTransfer(loadPlayer);
 
   return (
     <section className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
@@ -72,7 +92,7 @@ export function RobloxUserGroupsLookupTool() {
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => setMode("username")}
+            onClick={() => { if (mode !== "username") { reset(""); setMode("username"); } }}
             className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${
               mode === "username"
                 ? "border-brand bg-brand/10 text-brand"
@@ -83,7 +103,7 @@ export function RobloxUserGroupsLookupTool() {
           </button>
           <button
             type="button"
-            onClick={() => setMode("userId")}
+            onClick={() => { if (mode !== "userId") { reset(""); setMode("userId"); } }}
             className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${
               mode === "userId"
                 ? "border-brand bg-brand/10 text-brand"
@@ -101,7 +121,7 @@ export function RobloxUserGroupsLookupTool() {
           <input
             type={mode === "username" ? "text" : "number"}
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => reset(event.target.value)}
             placeholder={mode === "username" ? "e.g. Builderman" : "e.g. 156"}
             className="h-11 rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none transition focus:border-brand"
           />
@@ -119,9 +139,7 @@ export function RobloxUserGroupsLookupTool() {
           <button
             type="button"
             onClick={() => {
-              setQuery("");
-              setError("");
-              setResult(null);
+              reset("");
             }}
             className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-muted transition hover:border-brand hover:text-brand"
           >
@@ -226,6 +244,7 @@ export function RobloxUserGroupsLookupTool() {
           </article>
         </div>
       ) : null}
+      <div className="min-w-0 lg:col-span-2"><PlayerHistory lookup={loadPlayer} /></div>
     </section>
   );
 }

@@ -23,6 +23,9 @@ export default function PrivacyPage() {
           client-side, files and text are not uploaded to our servers.
         </p>
         <p className="mt-3">
+          Roblox lookups send your query to retrieve public information. Recent searches are stored in this browser only. You can remove individual entries or turn off and clear history on a lookup page.
+        </p>
+        <p className="mt-3">
           We may collect standard analytics data such as page views, browser type, and referral
           source to improve product quality and performance.
         </p>

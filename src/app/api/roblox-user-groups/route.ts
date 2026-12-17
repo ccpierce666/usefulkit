@@ -60,6 +60,14 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Please provide username or userId." }, { status: 400 });
     }
 
+    if (process.env.NODE_ENV === "development" && process.env.USE_DEPLOYED_PLAYER_LOOKUP === "1") {
+      const url = new URL("https://www.usefulkit.io/api/roblox-user-groups");
+      if (userIdInput) url.searchParams.set("userId", userIdInput);
+      else url.searchParams.set("username", usernameInput);
+      const response = await fetch(url, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) });
+      return NextResponse.json(await response.json(), { status: response.status });
+    }
+
     let userId = 0;
     let username = "";
     let displayName = "";

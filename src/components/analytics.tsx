@@ -5,7 +5,7 @@ import Script from "next/script";
 const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
 export function Analytics() {
-  if (!gaId) {
+  if (!gaId || process.env.NODE_ENV !== "production") {
     return null;
   }
 

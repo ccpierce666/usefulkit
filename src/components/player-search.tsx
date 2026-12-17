@@ -1,5 +1,9 @@
 "use client";
 
+import { PlayerHistory, rememberPlayer } from "./player-history";
+import { playerRequest, track } from "@/lib/player-events";
+import { AvatarPreview } from "./avatar-preview";
+import { PlayerLink } from "./player-transfer";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import type { LookupResponse } from "./roblox-player-lookup-tool";
@@ -32,6 +36,7 @@ function Profile({ user, stats }: LookupResponse) {
   async function copy(label: string, value: string) {
     try {
       await navigator.clipboard.writeText(value);
+      track(label === "User ID" ? "copy_user_id" : label === "Username" ? "copy_username" : "copy_profile_link");
       setNotice(label + " copied");
     } catch {
       setNotice("Copy manually: " + value);
@@ -55,7 +60,7 @@ function Profile({ user, stats }: LookupResponse) {
           <p className="mt-2 text-sm font-medium">User ID · {user.id}</p>
           {user.isBanned && <p className="text-sm text-red-700">Account banned</p>}
         </div>
-        <a href={user.profileUrl} target="_blank" rel="noopener noreferrer"
+        <a onClick={() => track("view_roblox_profile")} href={user.profileUrl} target="_blank" rel="noopener noreferrer"
           className="rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-brand hover:border-brand">
           Roblox profile ↗
         </a>
@@ -79,6 +84,8 @@ function Profile({ user, stats }: LookupResponse) {
         </dl>
         {user.description && <p className="mt-5 whitespace-pre-wrap break-words text-sm text-muted">{user.description}</p>}
         <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-5">
+          <AvatarPreview user={user} />
+          <PlayerLink id={user.id} target="roblox-user-groups-lookup">View groups →</PlayerLink>
           {actions.map(([label, value]) => (
             <button key={label} type="button" onClick={() => copy(label, value)}
               className="cursor-pointer rounded-xl border border-line px-3 py-2 text-sm font-semibold hover:border-brand hover:text-brand">
@@ -122,20 +129,14 @@ export function PlayerSearch() {
     request.current = current;
     setLoading(true);
     try {
-      const response = await fetch("/api/roblox-user?" + (byId ? "userId=" : "username=") + encodeURIComponent(value), {
-        signal: AbortSignal.any([current.signal, AbortSignal.timeout(20000)]),
-      });
-      if (current.signal.aborted) return;
-      if (!response.ok) {
-        setError(response.status === 404 ? "Player not found. Check the username or ID." :
-          response.status === 429 ? "Too many requests. Please wait a moment." :
-          "Roblox is unavailable. Please try again shortly.");
-        return;
+      const data = await playerRequest<LookupResponse>("roblox-user", byId ? "userId" : "username",
+        value, current.signal, profile ? "profile_link" : byId ? "userId" : "username");
+      if (!current.signal.aborted) {
+        setResult(data);
+        rememberPlayer(data.user);
       }
-      const data = await response.json();
-      if (!current.signal.aborted) setResult(data);
-    } catch {
-      if (!current.signal.aborted) setError("Could not load the profile. Check your connection and try again.");
+    } catch (e) {
+      if (!current.signal.aborted) setError(e instanceof Error ? e.message : "Lookup failed.");
     } finally {
       if (!current.signal.aborted) setLoading(false);
     }
@@ -158,6 +159,7 @@ export function PlayerSearch() {
       {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
       {loading && <div role="status" className="mt-5 h-40 animate-pulse rounded-2xl bg-slate-100 p-6 text-muted">Loading public profile…</div>}
       {result && <Profile {...result} />}
+      <PlayerHistory lookup={lookup} />
     </div>
   );
 }

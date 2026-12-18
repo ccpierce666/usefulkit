@@ -9,6 +9,7 @@ const googleSiteVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  other: { "google-adsense-account": "ca-pub-9234777898829994" },
   applicationName: "UsefulKit",
   title: {
     default: "UsefulKit – Free Roblox Tools",

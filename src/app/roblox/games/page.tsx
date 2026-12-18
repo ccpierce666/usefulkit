@@ -1,3 +1,4 @@
+import { base, game as pixelGame } from "@/lib/anime-pixel";
 import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -7,7 +8,7 @@ import { robloxCategoryLinks, robloxGames } from "@/lib/roblox-hub";
 export const metadata: Metadata = {
   title: "Best Roblox Games to Play",
   description:
-    "Browse Roblox games by category, difficulty, spending level, codes, trading, and UsefulKit guide potential.",
+    "Explore Roblox games by play style and difficulty. Find starter guides, codes, hero stats and team-building tools for Anime Pixel Legends.",
   keywords: [
     "best roblox games",
     "roblox games to play",
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Best Roblox Games to Play | UsefulKit",
     description:
-      "Browse Roblox games by category, difficulty, spending level, codes, trading, and guide potential.",
+      "Explore Roblox games by play style and difficulty. Find starter guides, codes, hero stats and team-building tools for Anime Pixel Legends.",
     url: `${siteUrl}/roblox/games`,
     siteName: "UsefulKit",
     type: "website",
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Best Roblox Games to Play | UsefulKit",
     description:
-      "Browse Roblox games by category, difficulty, spending level, codes, trading, and guide potential.",
+      "Explore Roblox games by play style and difficulty. Find starter guides, codes, hero stats and team-building tools for Anime Pixel Legends.",
   },
 };
 
@@ -41,7 +42,7 @@ export default function RobloxGamesPage() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Best Roblox Games on UsefulKit",
-    itemListElement: robloxGames.map((game, index) => ({
+    itemListElement: [{name: pixelGame, slug: "anime-pixel-legends"}, ...robloxGames].map((game, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: game.name,
@@ -96,11 +97,10 @@ export default function RobloxGamesPage() {
       <header className="rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-wide text-brand">Roblox Games</p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          Best Roblox games by play style, codes, and tool potential.
+          Roblox games, guides and tools
         </h1>
         <p className="mt-3 max-w-3xl text-base leading-7 text-muted sm:text-lg">
-          Use this page as the game discovery layer for UsefulKit. Each game links to a hub page with
-          starter advice, guide ideas, and the most useful calculators or lookup tools to build.
+          Compare play styles, difficulty and spending options. Open a game to find beginner tips, or start with the Anime Pixel Legends team builder and hero gallery.
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           {robloxCategoryLinks.map((label) => (
@@ -115,6 +115,11 @@ export default function RobloxGamesPage() {
       </header>
 
       <section className="mt-8 grid gap-5">
+        <Link href={base} className="rounded-3xl bg-slate-900 p-7 text-white shadow-sm hover:bg-slate-800">
+          <p className="text-xs font-bold uppercase tracking-widest text-teal-300">Featured guide · Update 3</p>
+          <h2 className="my-2 text-2xl font-bold">{pixelGame} →</h2>
+          <p>Explore heroes, compare roles, check codes and calculate Mythic pity.</p>
+        </Link>
         {robloxGames.map((game) => (
           <Link
             key={game.slug}

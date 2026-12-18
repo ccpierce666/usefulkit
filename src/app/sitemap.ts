@@ -1,3 +1,4 @@
+import { base, pages, heroes, profiles } from "@/lib/anime-pixel";
 import { siteUrl } from "@/lib/site";
 import type { MetadataRoute } from "next";
 import { robloxGames } from "@/lib/roblox-hub";
@@ -71,5 +72,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
+  for (const page of pages) {
+    routes.push({ url: siteUrl + base + (page.slug ? "/" + page.slug : ""), changeFrequency: "weekly" });
+  }
+  for (const hero of heroes) routes.push({url:siteUrl+profiles+hero.id,images:[siteUrl+"/roblox/anime-pixel-legends/"+hero.id+".webp"],changeFrequency:"weekly",priority:0.7});
   return routes;
 }

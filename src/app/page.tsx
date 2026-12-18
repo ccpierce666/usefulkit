@@ -91,6 +91,10 @@ export default function Home() {
         </div>
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+            <Link href="/roblox/games/anime-pixel-legends" className="rounded-2xl border border-line bg-white p-4 hover:border-brand">
+              <p className="font-bold">Anime Pixel Legends tools</p>
+              <p className="mt-1 text-sm text-muted">Browse 90 heroes, build a team and simulate summons.</p>
+            </Link>
             {featuredRobloxGames.map((game) => (
               <Link
                 key={game.slug}

@@ -23,7 +23,9 @@ for (const page of [home, directory]) {
 }
 const category = await get("/categories/roblox-tools");
 const lookups = urls.filter(url => url.startsWith(site + "/tools/roblox-"));
-assert.ok(lookups.length >= 8);
+for (const slug of ["outfit-viewer", "item-lookup", "decal-id-finder", "tax-calculator"]) {
+  assert.ok(lookups.includes(site + "/tools/roblox-" + slug), slug);
+}
 for (const url of lookups) {
   const path = new URL(url).pathname;
   for (const page of [home, category, directory]) assert.ok(page.includes('href="' + path + '"'), path);

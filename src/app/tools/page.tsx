@@ -5,7 +5,7 @@ import { robloxTools } from "@/lib/tools";
 
 const title = "All Roblox Tools – Player, Avatar & Game Lookup";
 const description =
-  "Look up Roblox players, convert usernames to IDs, view avatars and check public groups, games and badges. All tools are free and require no sign-in.";
+  "Find players, outfits, items and decals, explore games and groups, or calculate Robux payouts. No sign-in required.";
 
 export const metadata: Metadata = {
   title,

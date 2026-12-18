@@ -85,6 +85,7 @@ function Profile({ user, stats }: LookupResponse) {
         {user.description && <p className="mt-5 whitespace-pre-wrap break-words text-sm text-muted">{user.description}</p>}
         <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-5">
           <AvatarPreview user={user} />
+          <PlayerLink id={user.id} target="roblox-outfit-viewer">View outfit →</PlayerLink>
           <PlayerLink id={user.id} target="roblox-user-groups-lookup">View groups →</PlayerLink>
           {actions.map(([label, value]) => (
             <button key={label} type="button" onClick={() => copy(label, value)}

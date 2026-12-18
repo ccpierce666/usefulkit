@@ -1,3 +1,5 @@
+import { extraTools } from "@/lib/extra-tools";
+import { AssetTools } from "@/components/asset-tools";
 import { PlayerSearch } from "@/components/player-search";
 import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
@@ -107,7 +109,7 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
   const categoryName = categoryLabels[tool.category];
   const keywordCluster = toolKeywordClusters[tool.slug] ?? [];
   const seoTitle = toolSeoTitleOverrides[tool.slug] ?? `${tool.name} - Free Online`;
-  const seoDescription =
+  const seoDescription = extraTools[tool.slug]?.summary ??
     toolSeoDescriptionOverrides[tool.slug] ??
     `${tool.summary} Free online ${tool.name.toLowerCase()} with instant results.`;
   const keywords = [
@@ -166,6 +168,7 @@ function isRobloxTool(slug: string): boolean {
 
 function hasCustomToolPanel(slug: string): boolean {
   return (
+    !!extraTools[slug] ||
     isRobloxTool(slug) ||
     slug === "roblox-group-lookup" ||
     slug === "roblox-game-lookup" ||
@@ -1902,7 +1905,7 @@ function buildMethodology(tool: ToolItem): string[] {
 
 const relatedLookups: Record<string, string[]> = {
   "roblox-player-lookup": ["roblox-avatar-lookup", "roblox-username-to-id", "roblox-user-groups-lookup"],
-  "roblox-avatar-lookup": ["roblox-player-lookup", "roblox-user-id-lookup", "roblox-username-to-id"],
+  "roblox-avatar-lookup": ["roblox-outfit-viewer", "roblox-player-lookup", "roblox-user-id-lookup", "roblox-username-to-id"],
   "roblox-username-to-id": ["roblox-user-id-lookup", "roblox-player-lookup", "roblox-avatar-lookup"],
   "roblox-user-id-lookup": ["roblox-username-to-id", "roblox-avatar-lookup", "roblox-user-groups-lookup"],
   "roblox-user-groups-lookup": ["roblox-group-lookup", "roblox-player-lookup", "roblox-username-to-id"],
@@ -1918,12 +1921,13 @@ export default async function ToolPage({ params }: ToolPageProps) {
     notFound();
   }
 
+  const extra = extraTools[slug];
   const relatedTools = tool.category === "roblox-tools"
-    ? (relatedLookups[slug] ?? []).map(getToolBySlug).filter((item): item is ToolItem => !!item)
+    ? (extra?.related ?? relatedLookups[slug] ?? []).map(getToolBySlug).filter((item): item is ToolItem => !!item)
     : getToolsByCategory(tool.category).filter((item) => item.slug !== tool.slug);
   const usageGuide = buildUsageGuide(tool, categoryLabels[tool.category]);
-  const faqItems = buildFaqItems(tool);
-  const quickAnswer = buildQuickAnswer(tool, categoryLabels[tool.category]);
+  const faqItems = extra?.faq ?? buildFaqItems(tool);
+  const quickAnswer = extra ? [extra.faq[0].answer] : buildQuickAnswer(tool, categoryLabels[tool.category]);
   const methodology = buildMethodology(tool);
   const popularSearches = tool.category === "roblox-tools" ? [] : toolKeywordClusters[tool.slug] ?? [];
   const faqData = {
@@ -1977,7 +1981,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
       },
     ],
   };
-  const howItWorks =
+  const howItWorks = extra ? extra.steps :
     tool.slug === "word-counter"
       ? [
           "Paste or type content in the text area.",
@@ -2493,6 +2497,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{tool.name}</h1>
         <p className="mt-3 max-w-2xl text-base text-muted sm:text-lg">{tool.summary}</p>
         {tool.slug === "roblox-player-lookup" && <PlayerSearch />}
+        {extra && <AssetTools mode={extra.mode} />}
       </header>
 
       <section className="mt-8 rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
@@ -2700,6 +2705,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
         </ol>
       </section>
 
+      {!extra && <>
       <section className="mt-8 rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold">Detailed Guide</h2>
         <div className="mt-4 grid gap-3">
@@ -2720,6 +2726,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
           ))}
         </ul>
       </section>
+      </>}
 
       {popularSearches.length > 0 ? (
         <section className="mt-8 rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">

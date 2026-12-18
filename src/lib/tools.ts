@@ -1,3 +1,5 @@
+import { extraTools } from "./extra-tools";
+
 export type ToolCategory =
   | "roblox-tools"
   | "file-tools"
@@ -319,6 +321,9 @@ export const tools: ToolItem[] = [
     category: "roblox-tools",
     keyword: "roblox user groups lookup",
   },
+  ...Object.entries(extraTools).map(([slug, { name, summary }]): ToolItem => ({
+    slug, name, summary, category: "roblox-tools", keyword: name.toLowerCase(),
+  })),
   {
     slug: "age-calculator",
     name: "Age Calculator",

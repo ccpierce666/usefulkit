@@ -8,7 +8,7 @@ const key = "usefulkit.playerTransfer";
 let fallback: string | null = null;
 
 export function PlayerLink({ id, target, children }: {
-  id: number; target: "roblox-avatar-lookup" | "roblox-user-groups-lookup"; children: React.ReactNode;
+  id: number; target: "roblox-outfit-viewer" | "roblox-item-lookup" | "roblox-avatar-lookup" | "roblox-user-groups-lookup"; children: React.ReactNode;
 }) {
   return <Link href={"/tools/" + target} className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-strong"
     onNavigate={() => {

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 type LookupMode = "universeId" | "placeId";
 
@@ -45,9 +45,21 @@ function formatDate(value: string): string {
   return date.toLocaleString("en-US");
 }
 
+function subscribeToHistory(refresh: () => void) {
+  window.addEventListener("popstate", refresh);
+  return () => window.removeEventListener("popstate", refresh);
+}
+
 export function RobloxExperienceLookupTool() {
+  const id = useSyncExternalStore(subscribeToHistory,
+    () => new URLSearchParams(window.location.search).get("universeId") ?? "", () => "");
+  const initial = /^[1-9][0-9]*$/.test(id) && Number.isSafeInteger(Number(id)) ? id : "";
+  return <ExperienceForm key={initial} initial={initial} />;
+}
+
+function ExperienceForm({ initial }: { initial: string }) {
   const [mode, setMode] = useState<LookupMode>("universeId");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initial);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<ExperienceLookupResponse | null>(null);

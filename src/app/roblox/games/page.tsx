@@ -1,3 +1,4 @@
+import {orchard,orchardName,orchardSlug} from "@/lib/orchard";
 import { base, game as pixelGame } from "@/lib/anime-pixel";
 import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
@@ -42,7 +43,7 @@ export default function RobloxGamesPage() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Best Roblox Games on UsefulKit",
-    itemListElement: [{name: pixelGame, slug: "anime-pixel-legends"}, ...robloxGames].map((game, index) => ({
+    itemListElement: [{name: orchardName, slug: orchardSlug}, {name: pixelGame, slug: "anime-pixel-legends"}, ...robloxGames].map((game, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: game.name,
@@ -96,11 +97,23 @@ export default function RobloxGamesPage() {
 
       <header className="rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-wide text-brand">Roblox Games</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          Roblox games, guides and tools
-        </h1>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Roblox games, guides and tools
+          </h1>
+          <Link
+            href="/roblox/games/charts"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-strong"
+          >
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 3v6m-4 1h8" />
+            </svg>
+            Top 100 <span aria-hidden="true">→</span>
+          </Link>
+        </div>
         <p className="mt-3 max-w-3xl text-base leading-7 text-muted sm:text-lg">
-          Compare play styles, difficulty and spending options. Open a game to find beginner tips, or start with the Anime Pixel Legends team builder and hero gallery.
+          Compare play styles, difficulty and spending options. Explore the Anime Pixel Legends team builder or check hatch odds in{" "}
+          <Link href={orchard} className="font-semibold text-brand hover:underline">{orchardName}</Link>.
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           {robloxCategoryLinks.map((label) => (

@@ -1,3 +1,4 @@
+import { GameGuideLink } from "@/components/game-guide-link";
 import { extraTools } from "@/lib/extra-tools";
 import { AssetTools } from "@/components/asset-tools";
 import { PlayerSearch } from "@/components/player-search";
@@ -2704,6 +2705,8 @@ export default async function ToolPage({ params }: ToolPageProps) {
           ))}
         </ol>
       </section>
+
+      {tool.category === "roblox-tools" && <GameGuideLink tool={tool.slug} />}
 
       {!extra && <>
       <section className="mt-8 rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">

@@ -82,7 +82,7 @@ export default function Home() {
               Roblox lookup tools and game guides
             </h2>
             <p className="mt-3 max-w-3xl text-sm leading-6 text-muted sm:text-base">
-              Choose a lookup tool or explore guides for Grow a Garden, Steal a Brainrot and Fisch.
+              Explore game guides or check the <Link className="font-semibold text-brand hover:underline" href="/roblox/games/charts">daily Roblox game rankings</Link>.
             </p>
           </div>
           <Link href="/roblox" className="text-sm font-semibold text-brand hover:text-brand-strong">

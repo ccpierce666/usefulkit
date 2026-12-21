@@ -32,6 +32,8 @@ for (const url of lookups) {
   const html = await get(path);
   assert.ok(html.includes('rel="canonical" href="' + url + '"'), path);
   assert.doesNotMatch(html, /bulk text cleanup|Calculation Logic|formatting and line breaks/i);
+  assert.equal(html.split('href="/roblox/games/anime-pixel-legends"').length - 1, 1, path);
+  assert.match(html, /How It Works<\/h2>[\s\S]*?<\/section>\s*<aside aria-label="Roblox game guide"/, path);
   const related = html.split("Related Tools</h2>")[1]?.split("</section>")[0];
   assert.ok(related, path);
   const links = [...related.matchAll(/href="([^"]+)"/g)].map(match => match[1]);

@@ -274,15 +274,15 @@ export const tools: ToolItem[] = [
   },
   {
     slug: "roblox-username-to-id",
-    name: "Roblox Username to ID",
-    summary: "Convert a Roblox username into a numeric user ID with public profile context.",
+    name: "Roblox User ID Finder",
+    summary: "Enter a Roblox username or paste a profile link to find and copy the account’s numeric user ID.",
     category: "roblox-tools",
     keyword: "roblox username to id",
   },
   {
     slug: "roblox-user-id-lookup",
     name: "Roblox User ID Lookup",
-    summary: "Look up a Roblox player from a numeric user ID and review public profile details.",
+    summary: "Enter a numeric user ID or paste a Roblox profile link to find the current username and check the player’s avatar.",
     category: "roblox-tools",
     keyword: "roblox user id lookup",
   },

@@ -195,8 +195,6 @@ const categoryTips: Record<ToolItem["category"], string> = {
 const lookupTips: Record<string, string> = {
   "roblox-player-lookup": "Use the unique username shown after @ on the profile. Two players can have the same display name. If the player changed their username, try their numeric user ID.",
   "roblox-avatar-lookup": "Check the username on the returned profile. If the headshot is missing or outdated, Roblox may still be rendering it. Try again later.",
-  "roblox-username-to-id": "Enter the current username, not the display name. Verify the profile before using the returned number.",
-  "roblox-user-id-lookup": "In a profile URL, copy only the digits between /users/ and /profile. An item or group ID can point to an unrelated player.",
   "roblox-group-lookup": "Use the number from the community page, not the group owner's user ID. A missing icon does not mean that the group is gone.",
   "roblox-user-groups-lookup": "Check the player’s username or user ID first. This lookup starts with a player, not a group ID.",
   "roblox-game-lookup": "The number after /games/ in a Roblox game link is a place ID. Select Place ID for that number, even if the game has several places.",
@@ -233,10 +231,6 @@ function buildUsageGuide(tool: ToolItem, categoryName: string): GuideSection[] {
       "The tool normalizes your company query and prepares source-specific search URLs, so you can validate legal, commercial, and reputation signals in parallel.",
     "roblox-player-lookup":
       "The tool resolves Roblox username or user ID through public endpoints, then aggregates profile, avatar, and social count data into one view.",
-    "roblox-username-to-id":
-      "The tool resolves a Roblox username through the public usernames endpoint, then returns the numeric user ID with profile and avatar context.",
-    "roblox-user-id-lookup":
-      "The tool uses a numeric Roblox user ID to fetch public profile fields, avatar headshot, and social count data from Roblox endpoints.",
     "roblox-avatar-lookup":
       "The tool resolves a Roblox username or user ID, then fetches the public avatar headshot alongside profile details for confirmation.",
     "roblox-group-lookup":
@@ -860,26 +854,31 @@ function buildFaqItems(tool: ToolItem): FaqItem[] {
     ],
     "roblox-username-to-id": [
       {
-        question: "How do I find a Roblox user ID from a username?",
+        question: "What is a Roblox user ID?",
         answer:
-          "Enter the Roblox username, run the lookup, and the result panel will show the numeric user ID with public profile details for confirmation.",
+          "It’s the unique number Roblox assigns to an account. The number stays the same when the player changes their username or display name.",
       },
       {
-        question: "Does display name work the same as username?",
+        question: "How do I find my Roblox user ID on mobile?",
         answer:
-          "No. Roblox display names are not unique. For reliable conversion, use the account username rather than only the display name.",
+          "Open your profile in the Roblox app and find the name next to @. Type that username into the finder above. You can also open the profile in a phone browser and copy the number from the address bar.",
+      },
+      {
+        question: "Why did I get a different player?",
+        answer:
+          "Several accounts can share a display name. Check the @username on the profile and include the @ if the username is all digits.",
       },
     ],
     "roblox-user-id-lookup": [
       {
-        question: "Can I find the username from a Roblox user ID?",
+        question: "Can I look up an account after a username change?",
         answer:
-          "Yes. Enter a numeric Roblox user ID and the tool fetches the public username, display name, avatar, profile URL, and social counts when available.",
+          "Yes. A user ID stays with the account. You’ll see the current username when the public profile is available. The lookup does not show previous names.",
       },
       {
-        question: "Where can I use the Roblox user ID?",
+        question: "Why does my ID open an unrelated profile?",
         answer:
-          "A user ID is commonly useful for profile URLs, moderation notes, internal lists, scripts, and checking the same account even if the username changes later.",
+          "Games, groups and items have their own IDs. The same number can refer to a different player. Check that the link contains /users/ followed by the number and /profile.",
       },
     ],
     "roblox-avatar-lookup": [
@@ -1330,16 +1329,6 @@ function buildQuickAnswer(tool: ToolItem, categoryName: string): string[] {
       "Inputs: username, numeric user ID or Roblox profile URL.",
       "Outputs: avatar, display name, account creation date, and social counts.",
     ],
-    "roblox-username-to-id": [
-      "Convert a Roblox username into the account's numeric user ID.",
-      "Inputs: Roblox username, with optional @ prefix cleanup.",
-      "Outputs: user ID, display name, avatar, profile URL, and account details.",
-    ],
-    "roblox-user-id-lookup": [
-      "Find public Roblox account details from a numeric user ID.",
-      "Inputs: Roblox user ID.",
-      "Outputs: username, display name, avatar, profile URL, and social counts.",
-    ],
     "roblox-avatar-lookup": [
       "Find a Roblox player's public avatar headshot by username or user ID.",
       "Inputs: Roblox username or numeric user ID.",
@@ -1748,16 +1737,6 @@ function buildMethodology(tool: ToolItem): string[] {
       "User ID mode fetches the profile directly from the numeric account ID.",
       "Avatar and social counts are fetched from public Roblox thumbnail and friends endpoints when available.",
     ],
-    "roblox-username-to-id": [
-      "The entered username is normalized by trimming whitespace and removing leading @ symbols.",
-      "Roblox username resolution returns the account's stable numeric ID when a matching public user exists.",
-      "The numeric ID is then used to fetch profile, avatar, and social count data for confirmation.",
-    ],
-    "roblox-user-id-lookup": [
-      "The input must be a positive integer Roblox user ID.",
-      "Profile details are fetched directly by ID, avoiding ambiguity from display names or username changes.",
-      "Related avatar and social count endpoints are queried separately, so partial data can still appear when one public endpoint is unavailable.",
-    ],
     "roblox-avatar-lookup": [
       "The lookup resolves username or user ID first so the avatar request targets one exact Roblox account.",
       "The avatar headshot is requested from Roblox public thumbnail services at a high display size.",
@@ -1905,15 +1884,61 @@ function buildMethodology(tool: ToolItem): string[] {
 }
 
 const relatedLookups: Record<string, string[]> = {
-  "roblox-player-lookup": ["roblox-avatar-lookup", "roblox-username-to-id", "roblox-user-groups-lookup"],
+  "roblox-player-lookup": ["roblox-avatar-lookup", "roblox-username-to-id", "roblox-user-id-lookup", "roblox-user-groups-lookup"],
   "roblox-avatar-lookup": ["roblox-outfit-viewer", "roblox-player-lookup", "roblox-user-id-lookup", "roblox-username-to-id"],
   "roblox-username-to-id": ["roblox-user-id-lookup", "roblox-player-lookup", "roblox-avatar-lookup"],
-  "roblox-user-id-lookup": ["roblox-username-to-id", "roblox-avatar-lookup", "roblox-user-groups-lookup"],
-  "roblox-user-groups-lookup": ["roblox-group-lookup", "roblox-player-lookup", "roblox-username-to-id"],
+  "roblox-user-id-lookup": ["roblox-username-to-id", "roblox-player-lookup", "roblox-avatar-lookup", "roblox-user-groups-lookup"],
+  "roblox-user-groups-lookup": ["roblox-group-lookup", "roblox-player-lookup", "roblox-username-to-id", "roblox-user-id-lookup"],
   "roblox-group-lookup": ["roblox-user-groups-lookup", "roblox-player-lookup", "roblox-game-lookup"],
   "roblox-game-lookup": ["roblox-badge-lookup", "roblox-group-lookup", "roblox-player-lookup"],
   "roblox-badge-lookup": ["roblox-game-lookup", "roblox-player-lookup", "roblox-group-lookup"],
 };
+
+const idTools: Partial<Record<string, { goal: "userId" | "username"; steps: string[] }>> = {
+  "roblox-username-to-id": {
+    goal: "userId",
+    steps: [
+      "Enter the @username shown on the player’s profile and select Find user ID.",
+      "Check the username and avatar to make sure you found the right account.",
+      "Select Copy User ID to copy just the digits.",
+    ],
+  },
+  "roblox-user-id-lookup": {
+    goal: "username",
+    steps: [
+      "Enter the account number or paste the full Roblox profile link.",
+      "Select Find username to load the public profile.",
+      "Check the avatar and display name, then select Copy Username or open the Roblox profile.",
+    ],
+  },
+};
+
+function UserIdGuide({ finder }: { finder: boolean }) {
+  return (
+    <section className="mt-8 rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
+      <h2 className="text-2xl font-semibold">
+        {finder ? "How to find your Roblox user ID" : "How to read a Roblox profile link"}
+      </h2>
+      <p className="mt-3 leading-7 text-muted">
+        {finder
+          ? "Open your profile on roblox.com in a desktop or mobile browser. Your user ID is the number between /users/ and /profile in the address bar."
+          : "In this example, 156 is the account number. Look it up to see the current @username, even if the player has changed their display name."}
+      </p>
+      <p className="mt-4 rounded-xl border border-line bg-slate-50 p-4 font-mono text-sm break-all sm:text-base">
+        roblox.com/users/<mark className="rounded bg-teal-100 px-1 font-bold text-teal-900">156</mark>/profile
+      </p>
+      <p className="mt-4 leading-7 text-muted">
+        {finder ? (
+          <>Paste a link like this above to copy the number immediately. Already have the number?{" "}
+            <Link href="/tools/roblox-user-id-lookup" className="font-semibold text-brand hover:underline">Look up the username by ID</Link>.</>
+        ) : (
+          <>Only know the @username? Use the{" "}
+            <Link href="/tools/roblox-username-to-id" className="font-semibold text-brand hover:underline">Roblox User ID Finder</Link> to get the number.</>
+        )}
+      </p>
+    </section>
+  );
+}
 
 export default async function ToolPage({ params }: ToolPageProps) {
   const { slug } = await params;
@@ -1923,13 +1948,14 @@ export default async function ToolPage({ params }: ToolPageProps) {
   }
 
   const extra = extraTools[slug];
+  const idTool = idTools[slug];
   const relatedTools = tool.category === "roblox-tools"
     ? (extra?.related ?? relatedLookups[slug] ?? []).map(getToolBySlug).filter((item): item is ToolItem => !!item)
     : getToolsByCategory(tool.category).filter((item) => item.slug !== tool.slug);
-  const usageGuide = buildUsageGuide(tool, categoryLabels[tool.category]);
+  const usageGuide = extra || idTool ? [] : buildUsageGuide(tool, categoryLabels[tool.category]);
   const faqItems = extra?.faq ?? buildFaqItems(tool);
-  const quickAnswer = extra ? [extra.faq[0].answer] : buildQuickAnswer(tool, categoryLabels[tool.category]);
-  const methodology = buildMethodology(tool);
+  const quickAnswer = idTool ? [] : extra ? [extra.faq[0].answer] : buildQuickAnswer(tool, categoryLabels[tool.category]);
+  const methodology = extra || idTool ? [] : buildMethodology(tool);
   const popularSearches = tool.category === "roblox-tools" ? [] : toolKeywordClusters[tool.slug] ?? [];
   const faqData = {
     "@context": "https://schema.org",
@@ -1982,7 +2008,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
       },
     ],
   };
-  const howItWorks = extra ? extra.steps :
+  const howItWorks = idTool ? idTool.steps : extra ? extra.steps :
     tool.slug === "word-counter"
       ? [
           "Paste or type content in the text area.",
@@ -2498,17 +2524,20 @@ export default async function ToolPage({ params }: ToolPageProps) {
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{tool.name}</h1>
         <p className="mt-3 max-w-2xl text-base text-muted sm:text-lg">{tool.summary}</p>
         {tool.slug === "roblox-player-lookup" && <PlayerSearch />}
+        {idTool && <PlayerSearch goal={idTool.goal} />}
         {extra && <AssetTools mode={extra.mode} />}
       </header>
 
-      <section className="mt-8 rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
-        <h2 className="text-2xl font-semibold">Quick Answer</h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted sm:text-base">
-          {quickAnswer.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </section>
+      {idTool ? <UserIdGuide finder={idTool.goal === "userId"} /> : (
+        <section className="mt-8 rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
+          <h2 className="text-2xl font-semibold">Quick Answer</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted sm:text-base">
+            {quickAnswer.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {tool.slug === "word-counter" ? <WordCounterTool /> : null}
       {tool.slug === "character-counter" ? <CharacterCounterTool /> : null}
@@ -2522,12 +2551,8 @@ export default async function ToolPage({ params }: ToolPageProps) {
       {tool.slug === "emoji-catalog" ? <EmojiCatalogTool /> : null}
       {tool.slug === "qr-code-generator" ? <QrCodeGeneratorTool /> : null}
       {tool.slug === "company-lookup-navigator" ? <CompanyLookupNavigatorTool /> : null}
-      {isRobloxTool(tool.slug) && tool.slug !== "roblox-player-lookup" ? (
-        <RobloxPlayerLookupTool
-          title={tool.name}
-          description={tool.summary}
-          defaultMode={tool.slug === "roblox-user-id-lookup" ? "userId" : "username"}
-        />
+      {tool.slug === "roblox-avatar-lookup" ? (
+        <RobloxPlayerLookupTool title={tool.name} description={tool.summary} />
       ) : null}
       {tool.slug === "roblox-group-lookup" ? <RobloxGroupLookupTool /> : null}
       {tool.slug === "roblox-game-lookup" ? <RobloxExperienceLookupTool /> : null}
@@ -2708,7 +2733,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
 
       {tool.category === "roblox-tools" && <GameGuideLink tool={tool.slug} />}
 
-      {!extra && <>
+      {!extra && !idTool && <>
       <section className="mt-8 rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
         <h2 className="text-2xl font-semibold">Detailed Guide</h2>
         <div className="mt-4 grid gap-3">

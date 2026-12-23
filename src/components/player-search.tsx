@@ -2,6 +2,7 @@
 
 import { PlayerHistory, rememberPlayer } from "./player-history";
 import { playerRequest, track } from "@/lib/player-events";
+import { parsePlayerQuery } from "@/lib/player-query";
 import { AvatarPreview } from "./avatar-preview";
 import { PlayerLink } from "./player-transfer";
 import Image from "next/image";
@@ -24,16 +25,17 @@ function accountAge(start: Date, today: Date) {
     .join(" · ");
 }
 
-function Profile({ user, stats }: LookupResponse) {
+type Goal = "profile" | "userId" | "username";
+
+const searchOptions = {
+  profile: { placeholder: "Username, user ID or profile link", action: "Look up player", example: "@builderman" },
+  userId: { placeholder: "Username or profile link", action: "Find user ID", example: "@builderman" },
+  username: { placeholder: "User ID or profile link", action: "Find username", example: "156" },
+};
+
+function CopyButton({ label, value }: { label: string; value: string }) {
   const [notice, setNotice] = useState("");
-  const [failedImage, setFailedImage] = useState(false);
-  const created = new Date(user.created);
-  const actions = [
-    ["User ID", String(user.id)],
-    ["Username", user.username],
-    ["Profile link", user.profileUrl],
-  ];
-  async function copy(label: string, value: string) {
+  async function copy() {
     try {
       await navigator.clipboard.writeText(value);
       track(label === "User ID" ? "copy_user_id" : label === "Username" ? "copy_username" : "copy_profile_link");
@@ -42,6 +44,20 @@ function Profile({ user, stats }: LookupResponse) {
       setNotice("Copy manually: " + value);
     }
   }
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" onClick={copy}
+        className="cursor-pointer rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold hover:border-brand hover:text-brand">
+        Copy {label}
+      </button>
+      {notice && <span role="status" className="break-all text-sm text-brand">{notice}</span>}
+    </div>
+  );
+}
+
+function Profile({ user, stats, goal }: LookupResponse & { goal: Goal }) {
+  const [failedImage, setFailedImage] = useState(false);
+  const created = new Date(user.created);
   return (
     <article className="mt-6 overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
       <div className="flex flex-wrap items-center gap-5 bg-gradient-to-r from-teal-50 via-white to-sky-50 p-5 sm:p-8">
@@ -87,25 +103,28 @@ function Profile({ user, stats }: LookupResponse) {
           <AvatarPreview user={user} />
           <PlayerLink id={user.id} target="roblox-outfit-viewer">View outfit →</PlayerLink>
           <PlayerLink id={user.id} target="roblox-user-groups-lookup">View groups →</PlayerLink>
-          {actions.map(([label, value]) => (
-            <button key={label} type="button" onClick={() => copy(label, value)}
-              className="cursor-pointer rounded-xl border border-line px-3 py-2 text-sm font-semibold hover:border-brand hover:text-brand">
-              Copy {label}
-            </button>
-          ))}
-          <span role="status" className="break-all text-sm text-brand">{notice}</span>
+          {goal !== "userId" && <CopyButton label="User ID" value={String(user.id)} />}
+          {goal !== "username" && <CopyButton label="Username" value={user.username} />}
+          <CopyButton label="Profile link" value={user.profileUrl} />
         </div>
       </div>
     </article>
   );
 }
 
-export function PlayerSearch() {
+export function PlayerSearch({ goal = "profile" }: { goal?: Goal }) {
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<LookupResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const request = useRef<AbortController | null>(null);
+  const { placeholder, example } = searchOptions[goal];
+  const parsed = parsePlayerQuery(query);
+  const linkId = parsed?.source === "profile_link" ? parsed.value : undefined;
+  const output = goal === "username" && parsed?.mode === "username" ? "userId" : goal;
+  const action = output === "userId" && linkId ? "Check profile" : searchOptions[output].action;
+  const answer = output === "userId" ? (result ? String(result.user.id) : linkId)
+    : output === "username" ? result?.user.username : undefined;
 
   function reset(value: string) {
     request.current?.abort();
@@ -118,11 +137,8 @@ export function PlayerSearch() {
 
   async function lookup(input: string) {
     reset(input);
-    const raw = input.trim();
-    const profile = raw.match(/^(?:https?:\/\/)?(?:www\.)?roblox\.com\/(?:[a-z-]+\/)?users\/(\d+)\/profile\/?(?:[?#].*)?$/i);
-    const value = profile?.[1] ?? raw.replace(/^@/, "");
-    const byId = /^\d+$/.test(value) && !raw.startsWith("@");
-    if (!/^[a-z0-9_]+$/i.test(value) || (byId && (!Number.isSafeInteger(+value) || +value < 1))) {
+    const search = parsePlayerQuery(input);
+    if (!search) {
       setError("Enter a username, a positive user ID or a Roblox profile link.");
       return;
     }
@@ -130,8 +146,8 @@ export function PlayerSearch() {
     request.current = current;
     setLoading(true);
     try {
-      const data = await playerRequest<LookupResponse>("roblox-user", byId ? "userId" : "username",
-        value, current.signal, profile ? "profile_link" : byId ? "userId" : "username");
+      const data = await playerRequest<LookupResponse>("roblox-user", search.mode,
+        search.value, current.signal, search.source);
       if (!current.signal.aborted) {
         setResult(data);
         rememberPlayer(data.user);
@@ -147,19 +163,33 @@ export function PlayerSearch() {
     <div className="mt-6">
       <form onSubmit={event => { event.preventDefault(); void lookup(query); }}
         className="flex flex-col gap-3 sm:flex-row">
-        <input type="search" aria-label="Username, user ID or Roblox profile link"
+        <input type="search" aria-label={placeholder} autoCapitalize="none" spellCheck={false}
           className="min-w-0 flex-1 rounded-xl border border-line px-4 py-3 focus:outline-brand"
           value={query} onChange={event => reset(event.target.value)}
-          placeholder="Username, user ID or profile link" />
+          placeholder={placeholder} />
         <button disabled={loading} className="cursor-pointer rounded-xl bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-strong disabled:opacity-60">
-          {loading ? "Looking up…" : "Look up player"}
+          {loading ? "Looking up…" : action}
         </button>
         {query && <button type="button" className="cursor-pointer px-3 text-sm text-muted" onClick={() => reset("")}>Reset</button>}
       </form>
-      {!query && <p className="mt-3 text-sm text-muted">Try a public profile: <button type="button" onClick={() => lookup("builderman")} className="cursor-pointer font-semibold text-brand underline">@builderman</button></p>}
+      {!query && <p className="mt-3 text-sm text-muted">Try a public profile: <button type="button" onClick={() => lookup(example)} className="cursor-pointer font-semibold text-brand underline">{example}</button></p>}
+      {goal === "userId" && parsed?.source === "userId" && (
+        <p className="mt-3 text-sm text-muted">This number will be treated as a user ID. For an all-digit username, add @ at the start.</p>
+      )}
+      {answer && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-teal-50 p-4">
+          <div role="status" className="min-w-0">
+            <p className="text-sm font-semibold text-brand">
+              {output === "username" ? "Roblox username" : result ? "Roblox user ID" : "User ID from the profile link"}
+            </p>
+            <p className="select-all break-all text-2xl font-bold tabular-nums">{answer}</p>
+          </div>
+          <CopyButton key={answer} label={output === "userId" ? "User ID" : "Username"} value={answer} />
+        </div>
+      )}
       {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
       {loading && <div role="status" className="mt-5 h-40 animate-pulse rounded-2xl bg-slate-100 p-6 text-muted">Loading public profile…</div>}
-      {result && <Profile {...result} />}
+      {result && <Profile {...result} goal={output} />}
       <PlayerHistory lookup={lookup} />
     </div>
   );

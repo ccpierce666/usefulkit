@@ -503,9 +503,9 @@ export const toolSeoDescriptionOverrides: Partial<Record<string, string>> = {
   "roblox-player-lookup":
     "Look up Roblox player profile data by username or user ID, including avatar, display name, and social counts.",
   "roblox-username-to-id":
-    "Convert a Roblox username to a numeric user ID and review public profile details, avatar, and account creation date.",
+    "Find your Roblox user ID by username or profile link. Copy the number in one click or see where to find it on mobile and desktop.",
   "roblox-user-id-lookup":
-    "Look up a Roblox account by user ID and fetch public profile details such as username, display name, avatar, and social counts.",
+    "Look up a Roblox user ID to find the current username, display name and avatar. Copy the username or open the official Roblox profile.",
   "roblox-avatar-lookup":
     "Find a Roblox player's public avatar headshot by username or user ID, with profile links and account details.",
   "roblox-group-lookup":
@@ -548,8 +548,8 @@ export const toolSeoTitleOverrides: Partial<Record<string, string>> = {
   "w2-vs-1099-calculator": "1099 vs W-2 Calculator (Contractor vs Employee Pay)",
   "home-electricity-bill-estimator": "Home Electricity Bill Estimator",
   "ev-charging-cost-calculator": "EV Charging Cost Calculator by State",
-  "roblox-username-to-id": "Roblox Username to ID Converter",
-  "roblox-user-id-lookup": "Roblox User ID Lookup",
+  "roblox-username-to-id": "Roblox User ID Finder – Username to ID",
+  "roblox-user-id-lookup": "Roblox User ID Lookup – ID to Username",
   "roblox-avatar-lookup": "Roblox Avatar Lookup",
   "roblox-group-lookup": "Roblox Group Lookup",
   "roblox-game-lookup": "Roblox Game & Experience Lookup",

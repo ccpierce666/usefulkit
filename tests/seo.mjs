@@ -23,7 +23,10 @@ for (const page of [home, directory]) {
 }
 const category = await get("/categories/roblox-tools");
 const lookups = urls.filter(url => url.startsWith(site + "/tools/roblox-"));
-for (const slug of ["outfit-viewer", "item-lookup", "decal-id-finder", "tax-calculator"]) {
+const finder = "/tools/roblox-username-to-id";
+const reverse = "/tools/roblox-user-id-lookup";
+assert.ok(home.split("<main")[1].split("</header>")[0].includes('href="' + finder + '"'));
+for (const slug of ["username-to-id", "user-id-lookup", "outfit-viewer", "item-lookup", "decal-id-finder", "tax-calculator"]) {
   assert.ok(lookups.includes(site + "/tools/roblox-" + slug), slug);
 }
 for (const url of lookups) {
@@ -38,6 +41,22 @@ for (const url of lookups) {
   assert.ok(related, path);
   const links = [...related.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
   assert.ok(new Set(links).size >= 3 && links.every(link => link !== path && lookups.includes(site + link)), path);
+  if (path === "/tools/roblox-player-lookup" || path === "/tools/roblox-user-groups-lookup") {
+    assert.ok(links.includes(finder) && links.includes(reverse), path);
+  }
+  if (path === finder || path === reverse) {
+    const main = html.split("<main")[1].split("</main>")[0];
+    const header = main.split("</header>")[0];
+    const name = path === finder ? "Roblox User ID Finder" : "Roblox User ID Lookup";
+    assert.ok(html.includes("<title>" + name), path);
+    assert.ok(header.includes(">" + name + "</h1>"), path);
+    assert.equal(main.match(/<form\b/g)?.length, 1, path);
+    assert.match(header, /<form\b[^>]*>[\s\S]*?<input type="search"/, path);
+    assert.ok(header.includes(path === finder ? "Find user ID" : "Find username"), path);
+    assert.ok(main.includes("roblox.com/users/"), path);
+    assert.ok(links.includes(path === finder ? reverse : finder), path);
+    assert.doesNotMatch(main, /Choose lookup mode|Lookup Status|compliance-sensitive/i);
+  }
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
   const faq = schemas.map(match => JSON.parse(match[1])).find(item => item["@type"] === "FAQPage");
   assert.ok(faq?.mainEntity.length >= 2, path);

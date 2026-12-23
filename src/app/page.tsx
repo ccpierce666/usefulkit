@@ -64,6 +64,12 @@ export default function Home() {
             Look Up a Player
           </Link>
           <Link
+            href="/tools/roblox-username-to-id"
+            className="rounded-xl border border-line bg-white px-5 py-3 text-sm font-semibold text-foreground transition hover:border-brand hover:text-brand"
+          >
+            Find My Roblox User ID
+          </Link>
+          <Link
             href="/tools/roblox-avatar-lookup"
             className="rounded-xl border border-line bg-white px-5 py-3 text-sm font-semibold text-foreground transition hover:border-brand hover:text-brand"
           >
